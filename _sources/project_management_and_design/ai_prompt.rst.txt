@@ -1,49 +1,148 @@
-=========================================
-Using AI Prompts to Design a Screen
-=========================================
+=============================================
+Using AI Assistants (Agent Skill & Prompts)
+=============================================
 
-This chapter explains how to use an AI assistant
-to design and implement Flutter screens managed by
+This chapter explains how to use AI assistants and coding agents
+to design, implement, refactor, and test Flutter apps managed by
 **SimpleAppState**, while preserving its mental model
 and structural guarantees.
 
 Rather than relying on implicit conventions,
-we provide the AI with a **precise operational prompt**
-that defines how state may be read, written, and updated.
+we provide explicit machine-readable rules in two forms:
 
-This approach is especially useful when:
-
-- Prototyping complex screens
-- Refactoring existing widgets
+- **Agent Skill (Recommended for coding agents)** —
+  A structured ``SKILL.md`` package maintained directly in the
+  `simple_app_state repository <https://github.com/MasahideMori-SimpleAppli/simple_app_state/tree/main/skills/simple-app-state>`_.
+  Best for AI coding tools that support Agent Skills
+  (such as Claude Code, Antigravity, Gemini CLI, Cursor, and Codex).
+- **Manual AI Prompts (For chat interfaces)** —
+  Copy-and-paste prompts for web chat tools where you paste instructions
+  at the start of a conversation.
 
 ----
 
-Why a Dedicated AI Prompt Is Necessary
---------------------------------------
+Why Dedicated AI Instructions Are Necessary
+-------------------------------------------
 
 Generic AI instructions such as *"write a Flutter screen"* often
 lead to incorrect patterns, including:
 
 - Storing state inside widgets
-- Calling setState unnecessarily
+- Calling ``setState`` unnecessarily
 - Mutating values returned from **slot.get()**
 - Updating state during **build()**
+- Omitting casters on typed collections or using relative imports for state files
 
 SimpleAppState intentionally differs from many common Flutter
 state-management approaches.
 To avoid subtle but critical mistakes, the AI must be given
 **explicit rules describing the state semantics**.
 
-The following prompts serve as a **contract** between you and the AI.
+The skill and prompts below serve as a **contract** between you and the AI.
 
 ----
 
-Available Prompts
------------------
+Agent Skill (Recommended)
+-------------------------
 
-The prompts are maintained in the ``prompt/`` directory of this repository.
-Click the link below to open the prompt, copy its contents, and paste it
-as the first message to your AI tool.
+The official Agent Skill lives in the package repository so that it stays
+synchronized with the package API and versions:
+
+- `skills/simple-app-state/ <https://github.com/MasahideMori-SimpleAppli/simple_app_state/tree/main/skills/simple-app-state>`_
+
+What the Skill Covers
+~~~~~~~~~~~~~~~~~~~~~
+
+The skill uses progressive disclosure — a concise ``SKILL.md`` with core rules
+and a forbidden-patterns checklist, plus detailed files under ``references/``
+loaded only when needed:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 38 62
+
+   * - File
+     - Scope
+   * - ``SKILL.md``
+     - Setup, project structure, absolute import rule, ``SimpleAppState`` vs
+       ``RefAppState``, core read/write/batch rules, Flutter UI binding,
+       storable values summary, forbidden patterns, and verification checklist.
+   * - ``references/flutter-integration.md``
+     - ``SlotStatefulWidget``, ``SlotState.onStateChanged``,
+       ``StateSlotBuilder`` valid/invalid use cases, lifecycle rules, and
+       utility boundaries.
+   * - ``references/storable-values-and-casters.md``
+     - Storable types, typed/nested ``caster`` patterns, complete
+       ``CloneableFile`` template, and forbidden runtime objects.
+   * - ``references/state-models-and-groups.md``
+     - ``SimpleAppState`` vs ``RefAppState`` trade-offs, batch semantics, and
+       multi-state coordination with ``AppStateGroup``.
+   * - ``references/persistence-undo-testing.md``
+     - ``toDict`` / ``loadFromDict`` / ``fromDict``, ``FileStateManager``
+       undo/redo with ``skipNextPush()``, and ``DebugListener`` /
+       ``RefDebugListener`` testing patterns.
+
+Installing the Skill
+~~~~~~~~~~~~~~~~~~~~
+
+The skill is bundled inside the ``simple_app_state`` pub.dev package,
+so you always get instructions matching the exact version declared in
+your ``pubspec.yaml``.
+
+**Option 1: Install with Dart's skills tool (Recommended)**
+
+Run from the root of your Flutter project (after adding ``simple_app_state``
+to ``pubspec.yaml``):
+
+.. code-block:: bash
+
+   dart run skills@ get
+
+Or install only the skill for ``simple_app_state``:
+
+.. code-block:: bash
+
+   dart run skills@ get -p simple_app_state
+
+**Option 2: Install from GitHub with npx skills**
+
+.. code-block:: bash
+
+   npx skills add MasahideMori-SimpleAppli/simple_app_state
+
+**Option 3: Copy into your project manually**
+
+Copy the ``skills/simple-app-state/`` directory from the
+`simple_app_state repository <https://github.com/MasahideMori-SimpleAppli/simple_app_state/tree/main/skills/simple-app-state>`_
+into your workspace's skills directory (for example,
+``.agents/skills/simple-app-state/`` or ``.claude/skills/simple-app-state/``,
+depending on your AI coding tool):
+
+.. code-block:: text
+
+   your_flutter_app/
+   └── .agents/
+       └── skills/
+           └── simple-app-state/
+               ├── SKILL.md
+               └── references/
+                   ├── flutter-integration.md
+                   ├── persistence-undo-testing.md
+                   ├── state-models-and-groups.md
+                   └── storable-values-and-casters.md
+
+Once installed, the coding agent automatically activates the skill when you
+ask it to design slots, implement screens, add persistence or undo/redo,
+or write tests for ``simple_app_state``.
+
+----
+
+Manual AI Prompts (For Chat Interfaces)
+---------------------------------------
+
+If you are using a chat-based AI tool that does not load Agent Skills,
+you can use the copy-and-paste prompt maintained in the ``prompt/`` directory
+of the documentation repository.
 
 .. list-table::
    :header-rows: 1
@@ -56,10 +155,8 @@ as the first message to your AI tool.
        Covers state access, updates, batch processing, CloneableFile,
        caster rules, persistence, undo/redo, and forbidden patterns.
 
-----
-
-How to Use a Prompt
--------------------
+How to Use a Manual Prompt
+~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 1. Open the prompt file linked above.
 2. Copy the text inside the code block.
@@ -81,10 +178,8 @@ How to Use a Prompt
 This two-step interaction produces significantly
 more reliable and maintainable results.
 
-----
-
 Example Second Message
-----------------------
+~~~~~~~~~~~~~~~~~~~~~~
 
 In the **next message**, provide the AI with your existing slot definitions
 and a partial widget skeleton. For example:
