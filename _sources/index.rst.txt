@@ -12,6 +12,7 @@ but also the design principles and trade-offs behind it.
 
 If you are new to SimpleAppState, start with *Getting Started*.
 If you want to understand the design philosophy, read *Core Concepts* and *Project Management and Design*.
+If you use an AI coding agent, install the bundled Agent Skill with ``dart run skills@ get`` — see :doc:`project_management_and_design/ai_prompt`.
 
 .. toctree::
    :maxdepth: 2
